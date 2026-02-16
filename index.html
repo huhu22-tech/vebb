@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Veb</title>
+  <link rel="icon" href="e.jpg">
+  
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+
+    iframe {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Music -->
+<audio id="bgMusic" src="jazz.opus"  loop ></audio>
+
+<!-- Game Container -->
+<iframe id="gameFrame" src="intro.html"></iframe>
+
+<script>
+  const music = document.getElementById("bgMusic");
+
+document.addEventListener("click", () => {
+  if (music.paused) {
+    music.volume = 0.3;   // lower volume
+    music.play();
+  }
+}, { once: true });
+
+
+
+
+  // Required because browsers block autoplay
+ 
+
+  
+</script>
+
+</body>
+</html>

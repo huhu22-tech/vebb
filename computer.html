@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sliding UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="acc"><img src="icons/acc.png" alt=""></div>
+
+    <div>☰</div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+    
+
+    <div class="slider" id="slider">
+
+      <!-- SCREEN 1 -->
+      <div class="page" id="page1">
+        <h1 id="timeText">00:00</h1>
+        <h2 id="dateText"></h2>
+       
+      </div>
+
+      <!-- SCREEN 2 (Blank for you) -->
+      <div class="page" id="page2">
+      
+        <div class="game">
+            <img id="gameImg" src="icons/game.png" alt="">
+            <h2 id="gametag">GAME</h2>
+        </div>
+        <div class="fold">
+            <img id="foldimg" src="icons/folder.png" alt="">
+            <h2 id="foldtag">IMAGE</h2>
+        </div>
+        <div class="her">
+            <img id="herimg" src="icons/her.png" alt="">
+            <h2 id="hertag">HER</h2>
+        </div>
+        <div class="right-panel">
+
+<div id="previewWindow" class="folder">
+
+  <!-- Top Bar -->
+  <div class="title-bar">
+    <div class="left-dots">
+      <span class="dot red" id="closeFolder"></span>
+      <span class="dot green"></span>
+      <span class="dot purple"></span>
+    </div>
+
+    <div class="folder-name">File  /  dollar.jpg</div>
+  </div>
+
+  <!-- Image Grid -->
+  <div class="image-grid">
+    <div class="thumb"><img src="img1.jpg"><p>001_image</p></div>
+    <div class="thumb"><img src="img2.jpg"><p>002_image</p></div>
+    <div class="thumb"><img src="img3.jpg"><p>003_image</p></div>
+    <div class="thumb"><img src="img4.jpg"><p>004_image</p></div>
+    <div class="thumb"><img src="img5.jpg"><p>005_image</p></div>
+    <div class="thumb"><img src="img6.jpg"><p>006_image</p></div>
+  </div>
+
+</div>
+
+
+
+<div class="right-panel">
+
+  <!-- Notification -->
+  <div id="notificationPopup" class="notification">
+    <p id="popupText">Babe turn it off and come to me.</p>
+    <button id="replyBtn">Reply</button>
+    <audio id="notif" src="notif.mp3"></audio>
+  </div>
+
+  <!-- Chat Window -->
+  <div id="chatWindow" class="chat-window">
+    <button id="closechat">✕</button>
+    
+
+    <div class="chat-header">peak
+      
+    </div>
+    <img id="pfp" src="icons/pfp.jpg" alt="">
+    <div class="chat-messages" id="chatMessages"></div>
+   
+    <div class="chat-header" style="background-image: url('icons/chat.png'); background-size: cover; background-position: center;"></div>
+    <input class="chat-input" type="text" placeholder="Type a reply..." />
+  </div>
+
+</div>
+
+
+
+
+</div>
+
+      </div>
+
+    </div>
+
+    <button class="arrow-btn" onclick="nextSlide()">›</button>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div><img src="icons/window.png" alt="" srcset=""></div>
+    <div><img src="icons/web.png" alt="" srcset=""></div>
+    <div><img src="icons/search.png" alt="" srcset=""></div>
+    <div id="footerTime"></div>
+    <div><img src="icons/wifi.png" alt="" srcset=""></div>
+    <div><img src="icons/battery.png" alt="" srcset=""></div>
+    <div id="off"><img src="icons/off.png" alt="" srcset=""></div>
+  </footer>
+
+  <!-- FULLSCREEN GAME SCREEN -->
+    <div id="gameScreen">
+  <button id="closeGame">✕</button>
+  <iframe
+    src="https://games.construct.net/59105/latest?embed"
+    allow="fullscreen; autoplay"
+    allowfullscreen
+    style="width:100%; height:100%; border:none;">
+  </iframe>
+  <div id="gameFrame"></div>
+</div>
+
+  <script src="script.js"></script>
+</body>
+</html>

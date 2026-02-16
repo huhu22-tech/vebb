@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Camera Screen</title>
+<style>
+    @font-face {
+  font-family: "MyFont";
+  src: url("Pixellari.woff2") format("woff2");
+  
+  font-style: normal;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: black;
+    overflow: hidden;
+    font-family: 'MyFont';
+}
+
+/* CAMERA CONTAINER */
+.camera {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+}
+
+/* PHOTO SCREEN (BEHIND FRAME) */
+.camera-screen {
+    position: absolute;
+    width: 970px;
+    left: 11.7%;
+    top: 20%;
+    height: 740px;
+    overflow: hidden;
+    
+    background-color: #fff;
+    z-index: 1;   /* behind frame */
+}
+
+/* PHOTO */
+.camera-screen img {
+    width: 1000px;
+    height: 1000px;
+    object-fit: cover;
+    filter: blur(50px);
+    transition: filter 1s ease;
+}
+
+/* CAMERA FRAME (ON TOP) */
+.camera-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 5;   /* above photo */
+    pointer-events: none;
+}
+
+
+
+/* SHUTTER BUTTON */
+.shutter {
+    position: absolute;
+    top: 64.32%;
+    left:76.5%;
+    width: 78px;
+    height: 78px;
+    background: #eee;
+    border: 5px solid #999;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 6;
+}
+
+/* FLASH EFFECT */
+.flash {
+    position: fixed;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+}
+.dialogue-box {
+    display: flex;
+    position: absolute;
+    justify-content: center;
+    align-items: center;
+    width: 85%;
+    height: 15%;
+    top: 80%;
+    scale: 1.08;
+    left: 5%;
+    background: linear-gradient(to bottom, rgba(58, 58, 58, 0.8), rgba(31, 31, 31, 0.8));
+    border: 4px solid #000;
+    padding: 15px;
+    box-shadow: 0 0 0 4px #555;
+    animation: popIn 0.3s ease-out;
+    z-index: 10;
+    
+}
+.hidden {
+    display: none;
+}
+
+
+/* Pop animation */
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Portrait */
+.portrait {
+    width: 130px;
+    height: 130px;
+    background: #555;
+    border: 3px solid #000;
+    margin-right: 20px;
+    overflow: hidden; /* IMPORTANT */
+}
+
+.portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    display: block;
+}
+
+
+
+/* Content */
+.dialogue-content {
+    flex: 1;
+    color: white;
+    position: relative;
+}
+
+/* Name */
+.name {
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #ffffff;
+    letter-spacing: 2px;
+}
+
+/* Text */
+.text {
+    font-size: 24px;
+    line-height: 1.6;
+    min-height: 60px;
+    letter-spacing: 2px;
+    font-weight: lighter;
+}
+
+/* Blinking Arrow */
+.arrow {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 14px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+#exit {
+    position: absolute;
+    top: 47%;
+    left:72%;
+    z-index: 10;
+    padding-left: 30px;
+    padding-right: 30px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background-color: #1a1d22;
+    color: #ffffff;
+    letter-spacing: 1px;
+    border-radius: 30px;
+    scale:1.7;
+}
+#loadingOverlay {
+  position: absolute;
+  display: none;
+  inset: 0;
+  background: black;
+           /* hidden initially */
+  justify-content: center;
+  align-items: center;
+  z-index: 70000000;
+}
+
+#loadingOverlay img {
+  width: 100%;
+}
+
+
+
+</style>
+</head>
+<body>
+
+<div class="dialogue-box hidden" id="dialogueBox">
+
+    <!-- Portrait Space -->
+    <div class="portrait">
+        <!-- Add character image here -->
+        <img src="char.png" alt="" srcset="">
+    </div>
+
+    <div class="dialogue-content">
+        <div class="name">VEBBY</div>
+        <div class="text" id="dialogueText"></div>
+        <div class="arrow">▼</div>
+    </div>
+<!-- FADE + LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <img src="car.gif" alt="Loading">
+</div>
+
+
+</div>
+
+            <div class="shutter" onclick="takePhoto()"></div>
+            <audio id="shutterSound" preload="auto">
+            <source src="shutter.mp3" type="audio/mpeg">
+            </audio>
+            <button id="exit" onclick="exit()">EXIT</button>
+
+<div class="camera">
+
+    <!-- PHOTO (BEHIND) -->
+    <div class="camera-screen">
+        <img src="img7.jpg" id="photo">
+
+    </div>
+
+    <!-- CAMERA FRAME (ON TOP) -->
+    <img src="icons/foto.png" class="camera-frame">
+
+</div>
+
+
+<div class="flash" id="flash"></div>
+
+<script>
+    const text = "Looking sexy as usual hah. I should go now or she would kill me.";
+const dialogueElement = document.getElementById("dialogueText");
+
+let index = 0;
+
+function startDialogue() {
+    dialogueElement.innerHTML = "";
+    index = 0;
+    typeWriter();
+}
+
+function typeWriter() {
+    if (index < text.length) {
+        dialogueElement.innerHTML += text.charAt(index);
+        index++;
+        setTimeout(typeWriter, 60);
+    }
+}
+typeWriter();
+
+function takePhoto() {
+    const flash = document.getElementById("flash");
+    const photo = document.getElementById("photo");
+    const sound = document.getElementById("shutterSound");
+
+    sound.currentTime = 0; // rewind if clicked again
+    sound.play();
+    sound.volume = 0.1;
+
+    // Show flash
+    flash.style.opacity = "1";
+
+    setTimeout(() => {
+        flash.style.opacity = "0";
+        photo.style.filter = "blur(0px)";
+    }, 2000);
+  
+
+    // show dialogue after 6 seconds
+    setTimeout(() => {
+        const dialogueBox = document.getElementById("dialogueBox");
+        dialogueBox.style.display = "flex";
+
+        startDialogue(); // start typing text
+    }, 6000);
+    setTimeout(() => {
+    document.getElementById("dialogueBox").classList.remove("hidden");
+    startDialogue(); // typing effect
+}, 8000);
+  const fade = document.getElementById("fadescreen");
+  fade.classList.add("active");
+
+  // After fade finishes, go to new page
+  setTimeout(() => {
+    window.location.href = "room.html"; // 👈 change this
+  }, 2000);
+}
+const exitBtn = document.getElementById("exit");
+const loadingOverlay = document.getElementById("loadingOverlay");
+
+exitBtn.addEventListener("click", () => {
+
+  // Hide booth UI immediately
+  document.body.innerHTML = "";
+  
+  // Show loading overlay
+  document.body.appendChild(loadingOverlay);
+  loadingOverlay.style.display = "flex";
+
+  // 🔥 Force browser to render loading GIF
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+
+      // Wait full 3 seconds WITH GIF VISIBLE
+      setTimeout(() => {
+        window.location.href = "room.html";
+      }, 6000);
+
+    });
+  });
+
+});
+
+
+
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Room</title>
+
+<style>
+       @font-face {
+  font-family: "MyFont";
+  src: url("Pixellari.woff2") format("woff2");
+  
+  font-style: normal;
+       }
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: 'MyFont';
+}
+#herCharacter {
+
+    position: absolute;
+    width: 130px;
+    height: 265px;
+    scale: 1.7;
+    bottom: 320px;
+    left: 390px;
+    z-index: 2;
+
+}
+
+#heartGif {
+  bottom: 600px;
+    left: 500px;
+  position: absolute;
+  width: 100px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+
+.hidden {
+  display: none;
+}
+
+
+/* Scene */
+#scene {
+    position: relative;
+    width: 120vw;
+    height: 112vh;
+    right: 15%;
+    background: url("room.png") ;
+    background-size: cover;
+    overflow: hidden;
+}
+
+
+/* PLAYER (placeholder – add image later) */
+#player {
+    position: absolute;
+    width: 120px;
+    height: 240px;
+    scale: 1.7;
+    bottom: 320px;
+    left: 300px;
+    z-index: 2;
+}
+
+/* Computer interaction zone */
+#computerZone {
+    position: absolute;
+    right: 18%;
+    bottom: 22%;
+    width: 120px;
+    height: 100px;
+}
+
+/* Press F text */
+#pressF {
+    border: 1px solid black;
+    background-color: rgba(0, 0, 0, 0.5);
+    scale : 1.5;
+    box-shadow: 5px 5px 0px black;
+    border-radius: 5px;
+    padding : 3px;
+    position: absolute;
+    right: 5%;
+    bottom: 55%;
+    color: white;
+    font-size: 18px;
+    display: none;
+    text-align: center;
+    z-index: 3;
+}
+
+/* Overlay for computer screen */
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    z-index: 10;
+    
+}
+
+#overlay iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}   
+.dialogue-box {
+    display: flex;
+    position: absolute;
+    justify-content: center;
+    align-items: center;
+    width: 65%;
+    height: 15%;
+    top: 73%;
+    scale: 1.08;
+    left: 20%;
+    background: linear-gradient(to bottom, rgba(58, 58, 58, 0.8), rgba(31, 31, 31, 0.8));
+    border: 4px solid #000;
+    padding: 15px;
+    box-shadow: 0 0 0 4px #555;
+    animation: popIn 0.3s ease-out;
+    z-index: 10;
+    
+}
+.hidden {
+    display: none;
+}
+
+
+/* Pop animation */
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Portrait */
+.portrait {
+    width: 130px;
+    height: 130px;
+    background: #555;
+    border: 3px solid #000;
+    margin-right: 20px;
+    overflow: hidden; /* IMPORTANT */
+}
+
+.portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    display: block;
+}
+
+
+
+/* Content */
+.dialogue-content {
+    flex: 1;
+    color: white;
+    position: relative;
+}
+
+/* Name */
+.name {
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #ffffff;
+    letter-spacing: 2px;
+}
+
+/* Text */
+.text {
+
+    font-size: 24px;
+    line-height: 1.6;
+    min-height: 60px;
+    letter-spacing: 2px;
+    font-weight: lighter;
+}
+
+/* Blinking Arrow */
+.arrow {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 14px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+}
+#fadeScreen {
+  position: fixed;
+  inset: 0;
+  background: black;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+  z-index: 99999;
+}
+
+#fadeScreen.active {
+  opacity: 1;
+}
+
+
+</style>
+</head>
+
+<body>
+<div id="fadeScreen"></div>
+
+<div id="scene">
+    <div class="dialogue-box hidden" id="dialogueBox">
+
+    <!-- Portrait Space -->
+    <div class="portrait">
+        <!-- Add character image here -->
+        <img src="char.png" alt="" srcset="">
+    </div>
+
+    <div class="dialogue-content">
+        <div class="name">VEBBY</div>
+        <div class="text" id="dialogueText"></div>
+        <div class="arrow">▼</div>
+    </div>
+
+</div>
+<!-- Girl Character -->
+<img id="herCharacter" src="fl.png" class="character hidden">
+
+<!-- Single Heart GIF -->
+<img id="heartGif" src="heart.gif" class="heart hidden">
+
+
+<img id="player" src="idle.png">
+    <div id="computerZone"></div>
+    <div id="pressF">Press <br> F</div>
+
+   <div id="overlay">
+    <iframe id="computerIframe" src="computer.html" style="border:none;"></iframe>
+</div>
+
+
+</div>
+
+<script>
+    function closeComputerHTML() {
+  const container = document.getElementById("overlay");
+  const iframe = document.getElementById("computerIframe");
+
+  // Hide completely
+  container.classList.remove("active");
+  container.style.display = "none";
+  container.style.opacity = "0";
+  container.style.pointerEvents = "none";
+
+  // Unload computer.html
+  iframe.src = "";
+}
+document.addEventListener("DOMContentLoaded", () => {
+
+  console.log("JS running clean");
+
+
+  // === ELEMENTS ===
+  const player = document.getElementById("player");
+  const zone = document.getElementById("computerZone");
+  const pressF = document.getElementById("pressF");
+  const overlay = document.getElementById("overlay");
+
+  const herCharacter = document.getElementById("herCharacter");
+  const heartGif = document.getElementById("heartGif");
+
+  const dialogueBox = document.getElementById("dialogueBox");
+  const dialogueText = document.getElementById("dialogueText");
+  const nameElement = dialogueBox.querySelector(".name");
+  const portraitImg = dialogueBox.querySelector(".portrait img");
+
+  // === MOVEMENT STATE ===
+  let x = 300;
+  const speed = 10;
+  let direction = 1;
+  let moving = false;
+  let canOpen = false;
+
+  // === DIALOGUE DATA ===
+  const introDialogue = [
+    {
+      name: "VEBBY",
+      img: "char.png",
+      text: "Finally home, lets have some gaming session."
+    }
+  ];
+
+  const conversationDialogues = [
+    {
+      name: "PEAK",
+      img: "her.png",
+      text: "I'm home nigger."
+    },
+    {
+      name: "VEBBY",
+      img: "char.png",
+      text: "yo wassup gurl "
+    },
+    {
+      name: "PEAK",
+      img: "her.png",
+      text: ":D wanna make babies?"
+    },
+    {
+      name: "VEBBY",
+      img: "char.png",
+      text: "I mean why not..."
+    },
+    {
+      name: "PEAK",
+      img: "her.png",
+      text: "ehehehhe lovee youu babyy"
+    },
+  ];
+
+  // === DIALOGUE STATE ===
+  let dialogueMode = "intro";
+  let dialogueIndex = 0;
+  let charIndex = 0;
+  let isTyping = false;
+
+  // =========================
+  // MOVEMENT
+  // =========================
+
+  document.addEventListener("keydown", (e) => {
+
+    if (e.key === "ArrowRight") {
+      x += speed;
+      direction = 1;
+      startWalking();
+    }
+
+    if (e.key === "ArrowLeft") {
+      x -= speed;
+      direction = -1;
+      startWalking();
+    }
+
+    if (e.key.toLowerCase() === "f" && canOpen) {
+      overlay.style.display = "block";
+    }
+
+    player.style.left = x + "px";
+    player.style.transform = `scaleX(${direction})`;
+
+    checkCollision();
+    checkDistance(); // ❤️ check hearts
+  });
+
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      stopWalking();
+    }
+  });
+
+  function startWalking() {
+    if (!moving) {
+      player.src = "walk.gif";
+      moving = true;
+    }
+  }
+
+  function stopWalking() {
+    player.src = "idle.png";
+    moving = false;
+  }
+
+  function checkCollision() {
+    const p = player.getBoundingClientRect();
+    const c = zone.getBoundingClientRect();
+
+    const touching = !(
+      p.right < c.left ||
+      p.left > c.right ||
+      p.bottom < c.top ||
+      p.top > c.bottom
+    );
+
+    pressF.style.display = touching ? "block" : "none";
+    canOpen = touching;
+  }
+
+  // =========================
+  // HEART DISTANCE LOGIC
+  // =========================
+
+function checkDistance() {
+
+  if (herCharacter.classList.contains("hidden")) return;
+
+  const playerRect = player.getBoundingClientRect();
+  const girlRect = herCharacter.getBoundingClientRect();
+
+  const dx = playerRect.left - girlRect.left;
+  const dy = playerRect.top - girlRect.top;
+
+  const distance = Math.sqrt(dx * dx + dy * dy);
+   console.log("Distance:", distance); 
+
+  if (distance < 300) {
+    heartGif.classList.remove("hidden");
+
+   
+
+  } else {
+    heartGif.classList.add("hidden");
+  }
+}
+
+  // =========================
+  // DIALOGUE SYSTEM
+  // =========================
+
+  function startDialogue() {
+
+    const data = dialogueMode === "intro"
+      ? introDialogue
+      : conversationDialogues;
+
+    const current = data[dialogueIndex];
+
+    nameElement.textContent = current.name;
+    portraitImg.src = current.img;
+
+    dialogueText.textContent = "";
+    charIndex = 0;
+    isTyping = true;
+
+    typeWriter(data);
+  }
+
+  function typeWriter(data) {
+
+    const text = data[dialogueIndex].text;
+
+    if (charIndex < text.length) {
+      dialogueText.textContent += text.charAt(charIndex);
+      charIndex++;
+      setTimeout(() => typeWriter(data), 40);
+    } else {
+      isTyping = false;
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+
+    if (e.key !== "Enter") return;
+    if (dialogueBox.classList.contains("hidden")) return;
+
+    const data = dialogueMode === "intro"
+      ? introDialogue
+      : conversationDialogues;
+
+    if (isTyping) {
+      dialogueText.textContent = data[dialogueIndex].text;
+      isTyping = false;
+      return;
+    }
+
+    dialogueIndex++;
+
+    if (dialogueMode === "intro") {
+      dialogueBox.classList.add("hidden");
+      dialogueIndex = 0;
+      return;
+    }
+
+    if (dialogueIndex < data.length) {
+      startDialogue();
+    } else {
+  dialogueBox.classList.add("hidden");
+  dialogueIndex = 0;
+
+  // 🔥 FADE TO BLACK
+  const fade = document.getElementById("fadeScreen");
+  fade.classList.add("active");
+
+  // After fade finishes, go to new page
+  setTimeout(() => {
+    window.location.href = "end.html"; // 👈 change this
+  }, 1500);
+}
+
+  });
+
+  // =========================
+  // PAGE LOAD INTRO
+  // =========================
+
+  dialogueBox.classList.remove("hidden");
+  startDialogue();
+
+  // =========================
+  // BACK TO ROOM FROM COMPUTER
+  // =========================
+
+  window.startConversationDialogue = function () {
+    dialogueMode = "conversation";
+    dialogueIndex = 0;
+    dialogueBox.classList.remove("hidden");
+    startDialogue();
+
+    // 👇 girl appears
+    herCharacter.classList.remove("hidden");
+  };
+
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

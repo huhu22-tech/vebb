@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    @font-face {
+  font-family: "MyFont";
+  src: url("Pixellari.woff2") format("woff2");
+  
+  font-style: normal;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #ec9899;
+    overflow: hidden;
+    font-family: 'MyFont';
+        display: flex;
+    justify-content: center;
+    align-items: center;
+
+}
+#end{
+    
+    scale: 0.4;
+    position: absolute;
+    width: 100vw;
+}
+img {
+  filter: drop-shadow(20px 20px 40px rgba(0,0,0,0.6));
+}
+
+h1{
+    color: #d67a7b;
+    font-size: 50px;
+    z-index: 2;
+    word-spacing: 40px;
+    letter-spacing: 3px;
+    text-align: center;
+    line-height: 1.5;
+}
+h2{
+        color: #d67a7b;
+    font-size: 50px;
+    z-index: 2;
+    word-spacing: 40px;
+    letter-spacing: 3px;
+    position: absolute;
+    bottom: 28%;
+    left: 49%;
+    line-height: 1.5;
+
+}
+</style>
+<body>
+    <img id="end" src="end.png" alt="">
+    <h1>THANK YOU  FOR <br> PLAYING <br></h1>
+    <h2>-PEAK</h2>
+</body>
+</html>

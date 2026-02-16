@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Street Walk Scene</title>
+
+<style>
+  @font-face {
+  font-family: "MyFont";
+  src: url("Pixellari.woff2") format("woff2");
+  
+  font-style: normal;
+}
+  html,body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: "MyFont";
+  }
+
+  /* VIEWPORT */
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* WORLD (MOVES) */
+  #world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+  }
+
+  /* BACKGROUND */
+  #background {
+    height: 130%;           /* zoomed in */
+    width: 120%;
+    
+    position: relative;
+    top: -30%;
+    scale: 1.3;
+    left: 10%;
+    z-index: 1;
+    
+    
+  }
+
+  /* PLAYER */
+  #player {
+    position: absolute;
+    bottom: 16%;           /* sidewalk height */
+    left: 9%;
+    width: 96px; 
+    scale: 1;           /* adjust to your sprite */
+    z-index: 10;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 8px rgba(0,0,0,0.7));
+  }
+  #enterBtn {
+    position: relative;
+    left:840px;
+    font-family: "MyFont";
+    display: none;
+    scale: 1.5;           /* adjust to your sprite */
+    z-index: 10;
+    font-size: 20px;
+    font-weight: bold;
+    top: 47%;
+    left:59%;
+    border: none;
+    background: #e4852d;
+    padding: 15px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  
+    
+  
+}
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    z-index: 10;
+    
+}
+#overlay.active{
+  display: block;
+}
+#overlay iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}  
+.dialogue-box {
+    display: flex;
+    position: absolute;
+    justify-content: center;
+    align-items: center;
+    width: 60%;
+    height: 15%;
+    top: 81%;
+    scale: 1;
+    left: 20%;
+    background: linear-gradient(to bottom, rgba(58, 58, 58, 0.8), rgba(31, 31, 31, 0.8));
+    border: 4px solid #000;
+    padding: 15px;
+    box-shadow: 0 0 0 4px #555;
+    animation: popIn 0.3s ease-out;
+    z-index: 100;
+    
+}
+.hidden {
+    display: none;
+}
+
+
+/* Pop animation */
+@keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Portrait */
+.portrait {
+    width: 130px;
+    height: 130px;
+    background: #555;
+    border: 3px solid #000;
+    margin-right: 20px;
+    overflow: hidden; /* IMPORTANT */
+}
+
+.portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    display: block;
+}
+
+
+
+/* Content */
+.dialogue-content {
+    flex: 1;
+    color: white;
+    position: relative;
+}
+
+/* Name */
+.name {
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #ffffff;
+    letter-spacing: 2px;
+}
+
+/* Text */
+.text {
+    font-size: 24px;
+    line-height: 1.6;
+    min-height: 60px;
+    letter-spacing: 2px;
+    font-weight: lighter;
+} 
+.arrow {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 14px;
+    animation: blink 1s infinite;
+}
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div class="dialogue-box hidden" id="dialogueOverlay">
+
+    <!-- Portrait Space -->
+    <div class="portrait">
+        <!-- Add character image here -->
+        <img src="char.png" alt="" srcset="">
+    </div>
+
+    <div class="dialogue-content">
+        <div class="name">VEBBY</div>
+        <div class="text" id="dialogueText"></div>
+        <div class="arrow">▼</div>
+    </div>
+
+</div>
+
+  <!-- MOVING WORLD -->
+  <div id="world">
+    <img id="background" src="bg.png">
+  </div>
+  <button id="enterBtn">PRESS F</button>
+
+
+
+  <!-- PLAYER -->
+  <img id="player" src="idle.png">
+     <div id="overlay">
+    <iframe id="computerIframe" src="photobooth.html" style="border:none;"></iframe>
+
+</div>
+<script>
+    // Your JavaScript code here
+    const player = document.getElementById("player");
+const pressF = document.getElementById("enterBtn");
+
+let playerX = 50;
+const PLAYER_SPEED = 5;
+
+/* Photo booth trigger position (screen position now) */
+const PHOTOBOOTH_X = 990;   // 👈 adjust to match booth location
+const RANGE = 200;
+
+let keys = { left: false, right: false };
+let canEnter = false;
+
+/* KEY INPUT */
+document.addEventListener("keydown", (e) => {
+
+  if (e.key === "ArrowRight") keys.right = true;
+  if (e.key === "ArrowLeft") keys.left = true;
+
+  if (e.key.toLowerCase() === "f" && canEnter) {
+    window.location.href = "photobooth.html";
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowRight") keys.right = false;
+  if (e.key === "ArrowLeft") keys.left = false;
+});
+
+/* GAME LOOP */
+function update() {
+
+  let moving = false;
+
+  if (keys.right) {
+    playerX += PLAYER_SPEED;
+    player.style.transform = "scaleX(1)";
+    moving = true;
+  }
+
+  if (keys.left) {
+    playerX -= PLAYER_SPEED;
+    player.style.transform = "scaleX(-1)";
+    moving = true;
+  }
+
+  // Prevent going off screen
+  if (playerX < 0) playerX = 0;
+  if (playerX > window.innerWidth - 100)
+    playerX = window.innerWidth - 100;
+
+  player.style.left = playerX + "px";
+
+  // Animation swap
+  if (moving) {
+    if (!player.src.includes("walk.gif")) {
+      player.src = "walk.gif";
+    }
+  } else {
+    if (!player.src.includes("idle.png")) {
+      player.src = "idle.png";
+    }
+  }
+
+  checkBooth();
+
+  requestAnimationFrame(update);
+}
+
+update();
+
+/* CHECK PHOTO BOOTH */
+function checkBooth() {
+
+  const distance = Math.abs(playerX - PHOTOBOOTH_X);
+
+  if (distance < RANGE) {
+    pressF.style.display = "block";
+    canEnter = true;
+  } else {
+    pressF.style.display = "none";
+    canEnter = false;
+  }
+}
+console.log(playerX);
+const dialogueOverlay = document.getElementById("dialogueOverlay");
+const dialogueText = document.getElementById("dialogueText");
+
+const dialogues = [
+  "Ugh too tired today.",
+  "Wish I could just teleport to home and sleep.",
+  "YOOO IS THAT A PHOTOBOOTH?? Let's go in",
+  
+];
+
+let currentDialogue = 0;
+let isTyping = false;
+let charIndex = 0;
+
+// Start dialogue on load
+window.addEventListener("load", () => {
+  dialogueOverlay.style.display = "flex";
+  startTyping();
+});
+
+// ENTER to continue
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  if (dialogueOverlay.style.display !== "flex") return;
+
+  // If typing → finish instantly
+  if (isTyping) {
+    dialogueText.textContent = dialogues[currentDialogue];
+    isTyping = false;
+    return;
+  }
+
+  // Move to next dialogue
+  currentDialogue++;
+
+  if (currentDialogue < dialogues.length) {
+    startTyping();
+  } else {
+    dialogueOverlay.style.display = "none";
+    currentDialogue = 0;
+  }
+});
+
+// Start typing one line
+function startTyping() {
+  dialogueText.textContent = "";
+  charIndex = 0;
+  isTyping = true;
+  typeNextChar();
+}
+
+// Type letters one by one
+function typeNextChar() {
+  const text = dialogues[currentDialogue];
+
+  if (charIndex < text.length) {
+    dialogueText.textContent += text.charAt(charIndex);
+    charIndex++;
+    setTimeout(typeNextChar, 50);
+  } else {
+    isTyping = false;
+  }
+}
+
+
+// All dialogue lines here
+
+
+
+</script>
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,534 @@
+@font-face {
+  font-family: "MyFont";
+  src: url("Pixellari.woff2") format("woff2");
+  
+  font-style: normal;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'MyFont';
+  cursor: url("icons/cursor.png"), auto;
+}
+
+body {
+  height: 100vh;
+  background-image: url("bg.webp"); /* Replace with your image */
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  
+
+}
+
+/* HEADER */
+.header {
+  height: 50px;
+  background: linear-gradient(rgba(172, 158, 224, 0.5), rgba(172, 158, 224, 0.5));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  font-size: 14px;
+}
+#gameScreen {
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+#gameScreen.active {
+  visibility: visible;
+}
+
+#gameFrame {
+  width: 100%;
+  height: 100%;
+}
+
+#gameFrame iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  
+}
+
+/* Close button */
+#closeGame {
+  position: fixed;
+  top: 65px;
+  left: 100px;
+  z-index: 100000;
+  font-size: 48px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+  cursor: pointer;
+  scale : 1.5;
+  padding: 3px;
+  z-index: 10000; /* higher than iframe */
+
+
+}
+#gameFrame {
+  position: relative;
+  z-index: 1;
+    pointer-events: none;
+
+}
+
+
+
+
+
+
+
+
+/* MAIN */
+.main-container {
+  position: relative;
+  height: calc(100vh - 100px);
+  overflow: hidden;
+}
+
+.slider {
+  display: flex;              /* ← KEY */
+  width: 200vw;               /* 2 screens */
+  height: 100%;
+  transition: transform 0.5s ease;
+}
+
+.page {
+  width: 100vw;          /* ← THIS FIXES IT */
+  height: 100%;
+  flex-shrink: 0;
+  padding: 40px 20px;
+  display: flex;
+  position : relative;
+}
+
+
+
+#timeText {
+    align-items: center;
+    display: flex;
+    font-size: 150px;
+   font-weight:lighter;
+    color: white;
+    font-family:'MyFont';
+}
+#dateText {
+    position: relative;
+    align-items: center;
+    display: flex;
+    top:70px;
+    right: 590px;
+    font-size: 40px;
+   font-weight:lighter;
+    color: white;
+    font-family:'MyFont';
+}
+
+#gameImg {
+    scale: 0.5;
+    position: relative;
+    top: 20px;
+    left: -50px;
+  transition: opacity 0.5s ease;
+}
+
+#gameImg:hover {
+ 
+  box-shadow: 0 0 10px rgba(0,0,0,0.8);
+}
+.game {
+  min-height: 10px;     
+  height: 100px;   /* or auto */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  
+}
+
+#gametag {
+    height: 20px;
+    position: relative;
+    top: -80px;
+    left: -50px;
+    font-size: 30px;
+}
+#foldimg {
+    scale: 0.5;
+    position: relative;
+    top: 20px;
+    left: -50px;
+  transition: opacity 0.5s ease;
+}
+
+#foldimg:hover {
+ 
+  box-shadow: 0 0 10px rgba(0,0,0,0.8);
+}
+.fold {
+  min-height: 10px;     
+  height: 80px;   /* or auto */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  top: 200px;
+  right:290px;
+}
+
+#foldtag {
+    height: 20px;
+    position: relative;
+    top: -80px;
+    left: -50px;
+    font-size: 30px;
+}
+#herimg {
+    scale: 0.3;
+    position: relative;
+    top: 150px;
+    right: 480px;
+  transition: opacity 0.5s ease;
+}
+
+#herimg:hover {
+ 
+  box-shadow: 0 0 30px rgba(0,0,0,6);
+}
+.her {
+  min-height: 10px;     
+  height: 80px;   /* or auto */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  top: 240px;
+  right:290px;
+}
+
+#hertag {
+    height: 20px;
+    position: relative;
+    top: -10px;
+    left: -480px;
+    font-size: 30px;
+    color: black;
+}
+.acc{
+    scale : 0.15;
+    position: relative;
+    top: 0px;
+    right :120px;
+}
+
+
+/* ARROW */
+.arrow-btn {
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 80px;
+  color: white;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* FOOTER */
+.footer {
+  height: 50px;
+  background: linear-gradient(rgba(172, 158, 224, 0.5), rgba(172, 158, 224, 0.5));
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.notification {
+  display: none;
+  position: absolute;
+  background: rgba(255, 192, 203, 0.897);
+  padding: 15px;
+  border-radius: 10px;
+  scale : 1.5;
+  margin-top: 60px;
+  
+  right: 110px;
+  cursor: pointer;
+  box-shadow: 0 0 50px rgb(0, 0, 0);
+  
+
+  
+
+
+
+}
+@keyframes popup {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.notification button {
+  margin-top: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  background: rgba(238, 103, 103, 0.2);
+}
+
+.chat-window {
+  scale: 1;
+  display: none;
+  position: absolute;
+  bottom: 0px;
+  right: 90px;
+  width: 40vh;
+  height: 70vh;
+  background: pink;
+  border : 1px solid black;
+  background-size: cover;
+  background-position: center;
+  border-radius: 10px;
+  
+  
+}
+
+
+.chat-window.active {
+  display: flex;
+}
+
+.chat-input{
+  width: 100%;
+  padding: 10px;
+  position: absolute;
+  bottom: 0px;
+  border: none;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.chat-header{
+ 
+  margin-left: 20%;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 50px;
+  font-size: x-large;
+}
+#pfp{
+  position: relative;
+  scale: 0.08;
+  top: -159px;
+  left: -305px;
+  
+}
+#closechat {
+  position: absolute;
+  top: 2px;
+  right: 9px;
+  z-index: 10000;
+  font-size: 28px;
+  scale: 0.8;
+  font-weight: bold;
+  color: black;
+  border: none;
+  cursor: pointer;
+}
+.chat-messages{
+  position: absolute;
+  top: 100px;
+  left: 50px;
+  width: 190px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  
+  border-radius: 10px;
+  
+  overflow-y: auto;
+}
+#closechat{
+  width: 321px;
+  height: 40px;
+  text-align: end;
+  padding-right: 20px;
+  margin-top: -5.8px;
+  margin-right: -40px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+
+}
+@media (min-width: 1600px) {
+  #closeGame{
+    z-index: 500000;
+  }
+  .chat-window {
+    width: 350px;
+    height: 600px;
+    right: 90px;
+    bottom: 100px;
+      border : 5px solid white;
+
+  }
+  .chat-messages{
+    width: 250px;
+    height: 500px;
+    padding-top: 20px;
+    
+  }
+  #closechat{
+    width: 430px;
+    
+    margin-right: -49px;
+  }
+  #pfp{
+    top: -229px;
+    left: -395px;
+    scale: 0.075;
+  }
+ #gameFrame {
+  width: 100vw;
+  height: 100vh;
+  margin: 0 auto;
+  z-index: 10000;
+}
+
+#gameFrame iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  z-index: 10000;
+}
+
+
+}
+
+
+
+
+/* Window */
+.folder {
+  display: none;
+  width: 800px;
+  position: relative;
+  left: -30%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+
+  background: #d9d9d9;
+  border-radius: 15px;
+  box-shadow: 8px 8px 0px black;
+  overflow: hidden;
+}
+
+/* Title Bar */
+.title-bar {
+  background:#352147;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid black;
+}
+
+/* Dots */
+.left-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.red { background: red; }
+.green { background: #00c853; }
+.purple { background: #651fff; }
+
+/* Folder Name */
+.folder-name {
+  font-weight: bold;
+  color: white;
+  font-size: large;
+}
+
+/* Grid Layout */
+.image-grid {
+  padding: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+/* Thumbnail */
+.thumb {
+  text-align: center;
+}
+
+.thumb img {
+  width: 150px;
+  height: 180px;
+  object-fit: cover;
+  border: 3px solid black;
+  box-shadow: 5px 5px 0px black;
+  transition: transform 0.2s ease;
+}
+
+.thumb img:hover {
+  transform: scale(1.05);
+}
+
+.thumb p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+
+
+
+/* Base bubble */
+.message {
+  max-width: 90%;
+  padding: 9px 24px;
+  border-radius: 18px;
+  font-size: 14px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  
+  background-color: #ff69b4;
+  color: white;
+  border-top-left-radius: 10px;
+  
+  
+  
+}
+
+/* Right side (your messages) */
+.user-message {
+  align-self: flex-end;
+  background-color: #352147;
+  color: white;
+  border-bottom-right-radius: 4px;
+  padding-top: 10px;
+}
+
